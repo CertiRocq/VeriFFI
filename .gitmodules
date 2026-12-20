@@ -2,7 +2,7 @@
 	path = CertiGraph
   url = https://github.com/CertiGraph/CertiGraph.git
 	branch = codex/rocq-9.1-compat
-[submodule "certicoq"]
-	path = certicoq
+[submodule "certirocq"]
+	path = certirocq
 	url = https://github.com/CertiRocq/certirocq.git
-	branch = coq-9.1
+	branch = main

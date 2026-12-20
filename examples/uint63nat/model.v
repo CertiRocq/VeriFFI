@@ -33,13 +33,13 @@ Module FM <: UInt63.
   let '(exist xz x_pf) := x in
   let '(exist yz y_pf) := y in
   let z := ((xz + yz) mod (2^63))%nat in
-  exist _ z (mod63_ok _).
+  @exist _ _ z (mod63_ok _).
 
   Definition mul (x y: t) : t :=
   let '(exist xz x_pf) := x in
   let '(exist yz y_pf) := y in
   let z := ((xz * yz) mod (2^63))%nat in
-  exist _ z (mod63_ok _).
+  @exist _ _ z (mod63_ok _).
 End FM.
 
 Module UInt63_Proofs.

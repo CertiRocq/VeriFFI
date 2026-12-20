@@ -73,11 +73,8 @@ Definition ___compcert_va_composite : ident := $"__compcert_va_composite".
 Definition ___compcert_va_float64 : ident := $"__compcert_va_float64".
 Definition ___compcert_va_int32 : ident := $"__compcert_va_int32".
 Definition ___compcert_va_int64 : ident := $"__compcert_va_int64".
-Definition _a : ident := $"a".
 Definition _alloc : ident := $"alloc".
 Definition _args : ident := $"args".
-Definition _b : ident := $"b".
-Definition _c : ident := $"c".
 Definition _call : ident := $"call".
 Definition _compose : ident := $"compose".
 Definition _f : ident := $"f".
@@ -107,9 +104,6 @@ Definition f_compose := {|
   fn_return := (talignas 3%N (tptr tvoid));
   fn_callconv := cc_default;
   fn_params := ((_tinfo, (tptr (Tstruct _thread_info noattr))) ::
-                (_a, (talignas 3%N (tptr tvoid))) ::
-                (_b, (talignas 3%N (tptr tvoid))) ::
-                (_c, (talignas 3%N (tptr tvoid))) ::
                 (_g, (talignas 3%N (tptr tvoid))) ::
                 (_f, (talignas 3%N (tptr tvoid))) ::
                 (_x, (talignas 3%N (tptr tvoid))) :: nil);

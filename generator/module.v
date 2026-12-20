@@ -53,7 +53,7 @@ Definition get_kn_type (kn : kername) : TemplateMonad term :=
 Fixpoint is_type (t : term) : bool :=
   match t with
   | tProd _ _ rest => is_type rest
-  | tSort _ => true
+  | tUniv _ => true
   | _ => false
   end.
 
@@ -78,7 +78,7 @@ Definition type_to_isomorphism (c_ty f_ty : term) : TemplateMonad term :=
                   (tProd (mkBindAnn (nNamed id2) Relevant) ft rest))
         | _, _ => tmFail "Mismatch on arguments"%bs
         end
-    | tSort _, tSort _ =>
+    | tUniv _, tUniv _ =>
         ret (tApp <% Isomorphism %> [hole; hole]) (* TODO *)
     | _, _ => tmFail "Not a type"%bs
     end

@@ -21,14 +21,12 @@ End Info.
 
 Definition __arg : ident := $"$arg".
 Definition __arg0 : ident := $"$arg0".
-Definition __args : ident := $"$args".
 Definition __argv : ident := $"$argv".
 Definition __b : ident := $"$b".
 Definition __clo : ident := $"$clo".
 Definition __envi : ident := $"$envi".
 Definition __f : ident := $"$f".
 Definition __t : ident := $"$t".
-Definition __tag : ident := $"$tag".
 Definition __tinfo : ident := $"$tinfo".
 Definition __tmp : ident := $"$tmp".
 Definition __v : ident := $"$v".
@@ -93,7 +91,6 @@ Definition _call : ident := $"call".
 Definition _closure : ident := $"closure".
 Definition _env : ident := $"env".
 Definition _fp : ident := $"fp".
-Definition _fun_lit : ident := $"fun_lit".
 Definition _func : ident := $"func".
 Definition _get_Corelib_Init_Datatypes_nat_tag : ident := $"get_Corelib_Init_Datatypes_nat_tag".
 Definition _get_args : ident := $"get_args".
@@ -102,91 +99,23 @@ Definition _get_unboxed_ordinal : ident := $"get_unboxed_ordinal".
 Definition _heap : ident := $"heap".
 Definition _is_ptr : ident := $"is_ptr".
 Definition _limit : ident := $"limit".
-Definition _lparen_lit : ident := $"lparen_lit".
 Definition _main : ident := $"main".
 Definition _make_Corelib_Init_Datatypes_nat_O : ident := $"make_Corelib_Init_Datatypes_nat_O".
 Definition _make_Corelib_Init_Datatypes_nat_S : ident := $"make_Corelib_Init_Datatypes_nat_S".
 Definition _nalloc : ident := $"nalloc".
-Definition _names_of_Corelib_Init_Datatypes_nat : ident := $"names_of_Corelib_Init_Datatypes_nat".
 Definition _next : ident := $"next".
 Definition _odata : ident := $"odata".
 Definition _prev : ident := $"prev".
-Definition _print_Corelib_Init_Datatypes_nat : ident := $"print_Corelib_Init_Datatypes_nat".
-Definition _printf : ident := $"printf".
-Definition _prop_lit : ident := $"prop_lit".
 Definition _rem_limit : ident := $"rem_limit".
 Definition _root : ident := $"root".
-Definition _rparen_lit : ident := $"rparen_lit".
 Definition _space : ident := $"space".
-Definition _space_lit : ident := $"space_lit".
 Definition _spaces : ident := $"spaces".
 Definition _stack_frame : ident := $"stack_frame".
 Definition _start : ident := $"start".
 Definition _thread_info : ident := $"thread_info".
-Definition _type_lit : ident := $"type_lit".
-Definition _unk_lit : ident := $"unk_lit".
 Definition _t'1 : ident := 128%positive.
 Definition _t'2 : ident := 129%positive.
 Definition _t'3 : ident := 130%positive.
-
-Definition v_lparen_lit := {|
-  gvar_info := (tarray tschar 2);
-  gvar_init := (Init_int8 (Int.repr 40) :: Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
-
-Definition v_rparen_lit := {|
-  gvar_info := (tarray tschar 2);
-  gvar_init := (Init_int8 (Int.repr 41) :: Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
-
-Definition v_space_lit := {|
-  gvar_info := (tarray tschar 2);
-  gvar_init := (Init_int8 (Int.repr 32) :: Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
-
-Definition v_fun_lit := {|
-  gvar_info := (tarray tschar 6);
-  gvar_init := (Init_int8 (Int.repr 60) :: Init_int8 (Int.repr 102) ::
-                Init_int8 (Int.repr 117) :: Init_int8 (Int.repr 110) ::
-                Init_int8 (Int.repr 62) :: Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
-
-Definition v_type_lit := {|
-  gvar_info := (tarray tschar 7);
-  gvar_init := (Init_int8 (Int.repr 60) :: Init_int8 (Int.repr 116) ::
-                Init_int8 (Int.repr 121) :: Init_int8 (Int.repr 112) ::
-                Init_int8 (Int.repr 101) :: Init_int8 (Int.repr 62) ::
-                Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
-
-Definition v_unk_lit := {|
-  gvar_info := (tarray tschar 6);
-  gvar_init := (Init_int8 (Int.repr 60) :: Init_int8 (Int.repr 117) ::
-                Init_int8 (Int.repr 110) :: Init_int8 (Int.repr 107) ::
-                Init_int8 (Int.repr 62) :: Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
-
-Definition v_prop_lit := {|
-  gvar_info := (tarray tschar 7);
-  gvar_init := (Init_int8 (Int.repr 60) :: Init_int8 (Int.repr 112) ::
-                Init_int8 (Int.repr 114) :: Init_int8 (Int.repr 111) ::
-                Init_int8 (Int.repr 112) :: Init_int8 (Int.repr 62) ::
-                Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
 
 Definition f_get_unboxed_ordinal := {|
   fn_return := tulong;
@@ -229,14 +158,6 @@ Definition f_get_args := {|
                  (tptr (talignas 3%N (tptr tvoid))))))
 |}.
 
-Definition v_names_of_Corelib_Init_Datatypes_nat := {|
-  gvar_info := (tarray (tarray tschar 2) 2);
-  gvar_init := (Init_int8 (Int.repr 79) :: Init_int8 (Int.repr 0) ::
-                Init_int8 (Int.repr 83) :: Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
-
 Definition f_make_Corelib_Init_Datatypes_nat_O := {|
   fn_return := (talignas 3%N (tptr tvoid));
   fn_callconv := cc_default;
@@ -270,10 +191,12 @@ Definition f_make_Corelib_Init_Datatypes_nat_S := {|
           (Econst_long (Int64.repr 1) tlong)
           (tptr (talignas 3%N (tptr tvoid)))) (talignas 3%N (tptr tvoid)))
       (Etempvar __arg0 (talignas 3%N (tptr tvoid))))
-    (Sreturn (Some (Ebinop Oadd
-                     (Etempvar __argv (tptr (talignas 3%N (tptr tvoid))))
-                     (Econst_long (Int64.repr 1) tlong)
-                     (tptr (talignas 3%N (tptr tvoid))))))))
+    (Sreturn (Some (Ecast
+                     (Ebinop Oadd
+                       (Etempvar __argv (tptr (talignas 3%N (tptr tvoid))))
+                       (Econst_long (Int64.repr 1) tlong)
+                       (tptr (talignas 3%N (tptr tvoid))))
+                     (talignas 3%N (tptr tvoid)))))))
 |}.
 
 Definition f_alloc_make_Corelib_Init_Datatypes_nat_S := {|
@@ -320,10 +243,12 @@ Definition f_alloc_make_Corelib_Init_Datatypes_nat_S := {|
             (Ebinop Oadd (Etempvar _t'1 (tptr (talignas 3%N (tptr tvoid))))
               (Econst_long (Int64.repr 2) tlong)
               (tptr (talignas 3%N (tptr tvoid))))))
-        (Sreturn (Some (Ebinop Oadd
-                         (Etempvar __argv (tptr (talignas 3%N (tptr tvoid))))
-                         (Econst_long (Int64.repr 1) tlong)
-                         (tptr (talignas 3%N (tptr tvoid))))))))))
+        (Sreturn (Some (Ecast
+                         (Ebinop Oadd
+                           (Etempvar __argv (tptr (talignas 3%N (tptr tvoid))))
+                           (Econst_long (Int64.repr 1) tlong)
+                           (tptr (talignas 3%N (tptr tvoid))))
+                         (talignas 3%N (tptr tvoid)))))))))
 |}.
 
 Definition f_get_Corelib_Init_Datatypes_nat_tag := {|
@@ -351,9 +276,7 @@ Definition f_get_Corelib_Init_Datatypes_nat_tag := {|
           ((Etempvar __v (talignas 3%N (tptr tvoid))) :: nil))
         (Sset __t (Etempvar _t'2 tulong)))
       (Sswitch (Etempvar __t tulong)
-        (LScons (Some 0)
-          (Sreturn (Some (Econst_int (Int.repr 1) tint)))
-          LSnil)))
+        (LScons None (Sreturn (Some (Econst_int (Int.repr 1) tint))) LSnil)))
     (Ssequence
       (Ssequence
         (Scall (Some _t'3)
@@ -363,91 +286,7 @@ Definition f_get_Corelib_Init_Datatypes_nat_tag := {|
           ((Etempvar __v (talignas 3%N (tptr tvoid))) :: nil))
         (Sset __t (Etempvar _t'3 tulong)))
       (Sswitch (Etempvar __t tulong)
-        (LScons (Some 0)
-          (Sreturn (Some (Econst_int (Int.repr 0) tint)))
-          LSnil)))))
-|}.
-
-Definition f_print_Corelib_Init_Datatypes_nat := {|
-  fn_return := tvoid;
-  fn_callconv := cc_default;
-  fn_params := ((__v, (talignas 3%N (tptr tvoid))) :: nil);
-  fn_vars := nil;
-  fn_temps := ((__tag, tuint) :: (__args, (tptr tvoid)) ::
-               (_t'2, (tptr (talignas 3%N (tptr tvoid)))) ::
-               (_t'1, tulong) :: (_t'3, (talignas 3%N (tptr tvoid))) :: nil);
-  fn_body :=
-(Ssequence
-  (Ssequence
-    (Scall (Some _t'1)
-      (Evar _get_Corelib_Init_Datatypes_nat_tag (Tfunction
-                                                  ((talignas 3%N (tptr tvoid)) ::
-                                                   nil) tulong cc_default))
-      ((Etempvar __v (talignas 3%N (tptr tvoid))) :: nil))
-    (Sset __tag (Ecast (Etempvar _t'1 tulong) tuint)))
-  (Sswitch (Etempvar __tag tuint)
-    (LScons (Some 0)
-      (Ssequence
-        (Scall None
-          (Evar _printf (Tfunction ((tptr tschar) :: nil) tint
-                          {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-          ((Ederef
-             (Ebinop Oadd
-               (Evar _names_of_Corelib_Init_Datatypes_nat (tarray (tarray tschar 2) 2))
-               (Etempvar __tag tuint) (tptr (tarray tschar 2)))
-             (tarray tschar 2)) :: nil))
-        Sbreak)
-      (LScons (Some 1)
-        (Ssequence
-          (Ssequence
-            (Scall (Some _t'2)
-              (Evar _get_args (Tfunction ((talignas 3%N (tptr tvoid)) :: nil)
-                                (tptr (talignas 3%N (tptr tvoid)))
-                                cc_default))
-              ((Etempvar __v (talignas 3%N (tptr tvoid))) :: nil))
-            (Sset __args (Etempvar _t'2 (tptr (talignas 3%N (tptr tvoid))))))
-          (Ssequence
-            (Scall None
-              (Evar _printf (Tfunction ((tptr tschar) :: nil) tint
-                              {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-              ((Evar _lparen_lit (tarray tschar 2)) :: nil))
-            (Ssequence
-              (Scall None
-                (Evar _printf (Tfunction ((tptr tschar) :: nil) tint
-                                {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                ((Ederef
-                   (Ebinop Oadd
-                     (Evar _names_of_Corelib_Init_Datatypes_nat (tarray (tarray tschar 2) 2))
-                     (Etempvar __tag tuint) (tptr (tarray tschar 2)))
-                   (tarray tschar 2)) :: nil))
-              (Ssequence
-                (Scall None
-                  (Evar _printf (Tfunction ((tptr tschar) :: nil) tint
-                                  {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                  ((Evar _space_lit (tarray tschar 2)) :: nil))
-                (Ssequence
-                  (Ssequence
-                    (Sset _t'3
-                      (Ederef
-                        (Ebinop Oadd
-                          (Ecast (Etempvar __args (tptr tvoid))
-                            (tptr (talignas 3%N (tptr tvoid))))
-                          (Econst_int (Int.repr 0) tint)
-                          (tptr (talignas 3%N (tptr tvoid))))
-                        (talignas 3%N (tptr tvoid))))
-                    (Scall None
-                      (Evar _print_Corelib_Init_Datatypes_nat (Tfunction
-                                                                ((talignas 3%N (tptr tvoid)) ::
-                                                                 nil) tvoid
-                                                                cc_default))
-                      ((Etempvar _t'3 (talignas 3%N (tptr tvoid))) :: nil)))
-                  (Ssequence
-                    (Scall None
-                      (Evar _printf (Tfunction ((tptr tschar) :: nil) tint
-                                      {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                      ((Evar _rparen_lit (tarray tschar 2)) :: nil))
-                    Sbreak))))))
-        LSnil))))
+        (LScons None (Sreturn (Some (Econst_int (Int.repr 0) tint))) LSnil)))))
 |}.
 
 Definition f_call := {|
@@ -460,18 +299,35 @@ Definition f_call := {|
   fn_temps := ((__f, (talignas 3%N (tptr tvoid))) ::
                (__envi, (talignas 3%N (tptr tvoid))) ::
                (__tmp, (talignas 3%N (tptr tvoid))) ::
-               (_t'1, (talignas 3%N (tptr tvoid))) :: nil);
+               (_t'1, (talignas 3%N (tptr tvoid))) ::
+               (_t'2,
+                (tptr (Tfunction
+                        ((tptr (Tstruct _thread_info noattr)) ::
+                         (talignas 3%N (tptr tvoid)) ::
+                         (talignas 3%N (tptr tvoid)) :: nil)
+                        (talignas 3%N (tptr tvoid)) cc_default))) :: nil);
   fn_body :=
 (Ssequence
-  (Sset __f
-    (Efield
-      (Ederef
-        (Ecast (Etempvar __clo (talignas 3%N (tptr tvoid)))
-          (tptr (Tstruct _closure noattr))) (Tstruct _closure noattr)) _func
-      (tptr (Tfunction
-              ((tptr (Tstruct _thread_info noattr)) ::
-               (talignas 3%N (tptr tvoid)) :: (talignas 3%N (tptr tvoid)) ::
-               nil) (talignas 3%N (tptr tvoid)) cc_default))))
+  (Ssequence
+    (Sset _t'2
+      (Efield
+        (Ederef
+          (Ecast (Etempvar __clo (talignas 3%N (tptr tvoid)))
+            (tptr (Tstruct _closure noattr))) (Tstruct _closure noattr))
+        _func
+        (tptr (Tfunction
+                ((tptr (Tstruct _thread_info noattr)) ::
+                 (talignas 3%N (tptr tvoid)) ::
+                 (talignas 3%N (tptr tvoid)) :: nil)
+                (talignas 3%N (tptr tvoid)) cc_default))))
+    (Sset __f
+      (Ecast
+        (Etempvar _t'2 (tptr (Tfunction
+                               ((tptr (Tstruct _thread_info noattr)) ::
+                                (talignas 3%N (tptr tvoid)) ::
+                                (talignas 3%N (tptr tvoid)) :: nil)
+                               (talignas 3%N (tptr tvoid)) cc_default)))
+        (talignas 3%N (tptr tvoid)))))
   (Ssequence
     (Sset __envi
       (Efield
@@ -771,39 +627,24 @@ Definition global_definitions : list (ident * globdef fundef type) :=
                      {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
      (tint :: nil) tvoid
      {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|})) ::
- (_printf,
-   Gfun(External (EF_external "printf"
-                   (mksignature (AST.Xptr :: nil) AST.Xint
-                     {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-     ((tptr tschar) :: nil) tint
-     {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|})) ::
  (_is_ptr,
    Gfun(External (EF_external "is_ptr"
                    (mksignature (AST.Xptr :: nil) AST.Xint cc_default))
      ((talignas 3%N (tptr tvoid)) :: nil) tint cc_default)) ::
- (_lparen_lit, Gvar v_lparen_lit) :: (_rparen_lit, Gvar v_rparen_lit) ::
- (_space_lit, Gvar v_space_lit) :: (_fun_lit, Gvar v_fun_lit) ::
- (_type_lit, Gvar v_type_lit) :: (_unk_lit, Gvar v_unk_lit) ::
- (_prop_lit, Gvar v_prop_lit) ::
  (_get_unboxed_ordinal, Gfun(Internal f_get_unboxed_ordinal)) ::
  (_get_boxed_ordinal, Gfun(Internal f_get_boxed_ordinal)) ::
  (_get_args, Gfun(Internal f_get_args)) ::
- (_names_of_Corelib_Init_Datatypes_nat, Gvar v_names_of_Corelib_Init_Datatypes_nat) ::
  (_make_Corelib_Init_Datatypes_nat_O, Gfun(Internal f_make_Corelib_Init_Datatypes_nat_O)) ::
  (_make_Corelib_Init_Datatypes_nat_S, Gfun(Internal f_make_Corelib_Init_Datatypes_nat_S)) ::
  (_alloc_make_Corelib_Init_Datatypes_nat_S, Gfun(Internal f_alloc_make_Corelib_Init_Datatypes_nat_S)) ::
  (_get_Corelib_Init_Datatypes_nat_tag, Gfun(Internal f_get_Corelib_Init_Datatypes_nat_tag)) ::
- (_print_Corelib_Init_Datatypes_nat, Gfun(Internal f_print_Corelib_Init_Datatypes_nat)) ::
  (_call, Gfun(Internal f_call)) :: nil).
 
 Definition public_idents : list ident :=
-(_call :: _print_Corelib_Init_Datatypes_nat ::
- _get_Corelib_Init_Datatypes_nat_tag ::
+(_call :: _get_Corelib_Init_Datatypes_nat_tag ::
  _alloc_make_Corelib_Init_Datatypes_nat_S ::
  _make_Corelib_Init_Datatypes_nat_S :: _make_Corelib_Init_Datatypes_nat_O ::
- _names_of_Corelib_Init_Datatypes_nat :: _get_args :: _get_boxed_ordinal ::
- _get_unboxed_ordinal :: _prop_lit :: _unk_lit :: _type_lit :: _fun_lit ::
- _space_lit :: _rparen_lit :: _lparen_lit :: _is_ptr :: _printf ::
+ _get_args :: _get_boxed_ordinal :: _get_unboxed_ordinal :: _is_ptr ::
  ___builtin_debug :: ___builtin_fmin :: ___builtin_fmax ::
  ___builtin_fnmsub :: ___builtin_fnmadd :: ___builtin_fmsub ::
  ___builtin_fmadd :: ___builtin_clsll :: ___builtin_clsl :: ___builtin_cls ::

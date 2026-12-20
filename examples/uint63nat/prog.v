@@ -20,9 +20,9 @@ Module C : UInt63.
 End C.
 
 CertiRocq Register [
-    C.from_nat => "uint63_from_nat",
+    C.from_nat => "uint63_from_nat" with tinfo,
     C.to_nat => "uint63_to_nat" with tinfo,
-    C.add => "uint63_add"
+    C.add => "uint63_add" with tinfo
   ] Include [ "prims.h" ].
 
 Definition prog := C.to_nat (C.add (C.from_nat 1) (C.from_nat 2)).

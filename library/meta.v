@@ -246,7 +246,7 @@ Check <%% plist %%>.
 Cumulative Inductive pprod (A B : Type) :=
 | ppair : A -> B -> pprod A B.
 Check <%% @pprod %%>.
-Check tSort.
+Check tUniv.
 
 Instance Rep_plist (A : Type) (Rep_A : Rep A) : Rep (plist A) :=
   {| rep _ _ _ := False |}.

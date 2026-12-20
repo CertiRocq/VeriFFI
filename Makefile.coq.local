@@ -2,12 +2,15 @@
 INCLUDE=CertiGraph/CertiGC/GC_Source
 GCDIR=CertiGraph/CertiGC/GC_Source
 
-# Some compiler-runtime headers may still be supplied by CertiCoq.
-CERTICOQ_RUNTIME=certicoq/plugin/runtime
+# Some compiler-runtime headers may still be supplied by CertiRocq.
+CERTIROCQ_RUNTIME=certirocq/runtime
 
-# From the VeriFFI repository root, and from inside an example directory.
-RUNTIME_INCLUDES=-I$(INCLUDE) -I$(CERTICOQ_RUNTIME)
-EXAMPLE_RUNTIME_INCLUDES=-I../../$(INCLUDE) -I../../$(CERTICOQ_RUNTIME)
+# clightgen (for the proofs) uses CertiGraph's verified collector and headers.
+RUNTIME_INCLUDES=-I$(INCLUDE) -I$(CERTIROCQ_RUNTIME)
+# The executables of the examples are linked with CertiRocq's runtime, whose
+# certirocq_gc.c extends CertiGraph's collector (from inside an example directory).
+EXAMPLE_RUNTIME_INCLUDES=-I../../$(CERTIROCQ_RUNTIME)
+CERTIROCQ_GC_HEADERS=$(CERTIROCQ_RUNTIME)/gc_stack.h $(CERTIROCQ_RUNTIME)/values.h $(CERTIROCQ_RUNTIME)/config.h $(CERTIROCQ_RUNTIME)/m.h
 
 # CertiGraph's printm.c generates machine-specific m.h locally.
 GC_HEADERS=$(GCDIR)/gc_stack.h $(GCDIR)/config.h $(GCDIR)/values.h $(GCDIR)/m.h
@@ -28,10 +31,10 @@ generated_vfiles: $(GENERATED_VFILES)
 
 examples/uint63nat/glue.c examples/uint63nat/glue.h examples/uint63nat/prog.c examples/uint63nat/prog.h: examples/uint63nat/gluegen.v examples/uint63nat/prog.vo
 	$(TIMER) $(COQC) $(COQDEBUG) $(COQFLAGS) $(COQLIBS) $<
-examples/uint63nat/gc_stack.o: $(GCDIR)/gc_stack.c $(GC_HEADERS)
-	$(CC) $(CFLAGS) $(RUNTIME_INCLUDES) -c $< -o $@
+examples/uint63nat/gc_stack.o: $(CERTIROCQ_RUNTIME)/gc_stack.c $(CERTIROCQ_GC_HEADERS)
+	$(CC) $(CFLAGS) -I$(CERTIROCQ_RUNTIME) -c $< -o $@
 uint63nat-c: examples/uint63nat/prog.c examples/uint63nat/main.c examples/uint63nat/gc_stack.o examples/uint63nat/glue.c examples/uint63nat/prims.c
-	cd examples/uint63nat && $(CC) $(CFLAGS) $(EXAMPLE_RUNTIME_INCLUDES) -w -g -o prog main.c gc_stack.o prog.c glue.c prims.c
+	cd examples/uint63nat && $(CC) $(CFLAGS) $(EXAMPLE_RUNTIME_INCLUDES) -w -g -o prog main.c gc_stack.o prog.c glue.c prims.c ../../$(CERTIROCQ_RUNTIME)/certirocq_gc.c
 examples/uint63nat/prims.v: examples/uint63nat/prims.c examples/uint63nat/glue.h $(GC_HEADERS)
 	clightgen $(RUNTIME_INCLUDES) -normalize -DVERIFFI -DCOMPCERT $< -o $@
 examples/uint63nat/glue.v: examples/uint63nat/glue.c examples/uint63nat/glue.h $(GC_HEADERS)
@@ -39,10 +42,10 @@ examples/uint63nat/glue.v: examples/uint63nat/glue.c examples/uint63nat/glue.h $
 
 examples/uint63z/glue.c examples/uint63z/glue.h examples/uint63z/prog.c examples/uint63z/prog.h: examples/uint63z/gluegen.v examples/uint63z/prog.vo
 	$(TIMER) $(COQC) $(COQDEBUG) $(COQFLAGS) $(COQLIBS) $<
-examples/uint63z/gc_stack.o: $(GCDIR)/gc_stack.c $(GC_HEADERS)
-	$(CC) $(CFLAGS) $(RUNTIME_INCLUDES) -c $< -o $@
+examples/uint63z/gc_stack.o: $(CERTIROCQ_RUNTIME)/gc_stack.c $(CERTIROCQ_GC_HEADERS)
+	$(CC) $(CFLAGS) -I$(CERTIROCQ_RUNTIME) -c $< -o $@
 uint63z-c: examples/uint63z/prog.c examples/uint63z/main.c examples/uint63z/gc_stack.o examples/uint63z/glue.c examples/uint63z/prims.c
-	cd examples/uint63z && $(CC) $(CFLAGS) $(EXAMPLE_RUNTIME_INCLUDES) -w -g -o prog main.c gc_stack.o prog.c glue.c prims.c
+	cd examples/uint63z && $(CC) $(CFLAGS) $(EXAMPLE_RUNTIME_INCLUDES) -w -g -o prog main.c gc_stack.o prog.c glue.c prims.c ../../$(CERTIROCQ_RUNTIME)/certirocq_gc.c
 examples/uint63z/prims.v: examples/uint63z/prims.c examples/uint63z/glue.h $(GC_HEADERS)
 	clightgen $(RUNTIME_INCLUDES) -normalize -DVERIFFI -DCOMPCERT $< -o $@
 examples/uint63z/glue.v: examples/uint63z/glue.c examples/uint63z/glue.h $(GC_HEADERS)
@@ -50,10 +53,10 @@ examples/uint63z/glue.v: examples/uint63z/glue.c examples/uint63z/glue.h $(GC_HE
 
 examples/array/glue.c examples/array/glue.h examples/array/prog.c examples/array/prog.h: examples/array/gluegen.v examples/array/prog.vo
 	$(TIMER) $(COQC) $(COQDEBUG) $(COQFLAGS) $(COQLIBS) $<
-examples/array/gc_stack.o: $(GCDIR)/gc_stack.c $(GC_HEADERS)
-	$(CC) $(CFLAGS) $(RUNTIME_INCLUDES) -c $< -o $@
+examples/array/gc_stack.o: $(CERTIROCQ_RUNTIME)/gc_stack.c $(CERTIROCQ_GC_HEADERS)
+	$(CC) $(CFLAGS) -I$(CERTIROCQ_RUNTIME) -c $< -o $@
 array-c: examples/array/prog.c examples/array/main.c examples/array/gc_stack.o examples/array/glue.c examples/array/prims.c
-	cd examples/array && $(CC) $(CFLAGS) $(EXAMPLE_RUNTIME_INCLUDES) -w -g -o prog main.c gc_stack.o prog.c glue.c prims.c
+	cd examples/array && $(CC) $(CFLAGS) $(EXAMPLE_RUNTIME_INCLUDES) -w -g -o prog main.c gc_stack.o prog.c glue.c prims.c ../../$(CERTIROCQ_RUNTIME)/certirocq_gc.c
 examples/array/prims.v: examples/array/prims.c examples/array/glue.h $(GC_HEADERS)
 	clightgen $(RUNTIME_INCLUDES) -normalize -DVERIFFI -DCOMPCERT $< -o $@
 examples/array/glue.v: examples/array/glue.c examples/array/glue.h $(GC_HEADERS)
@@ -61,10 +64,10 @@ examples/array/glue.v: examples/array/glue.c examples/array/glue.h $(GC_HEADERS)
 
 examples/bytestring/glue.c examples/bytestring/glue.h examples/bytestring/prog.c examples/bytestring/prog.h: examples/bytestring/gluegen.v examples/bytestring/prog.vo
 	$(TIMER) $(COQC) $(COQDEBUG) $(COQFLAGS) $(COQLIBS) $<
-examples/bytestring/gc_stack.o: $(GCDIR)/gc_stack.c $(GC_HEADERS)
-	$(CC) $(CFLAGS) $(RUNTIME_INCLUDES) -c $< -o $@
+examples/bytestring/gc_stack.o: $(CERTIROCQ_RUNTIME)/gc_stack.c $(CERTIROCQ_GC_HEADERS)
+	$(CC) $(CFLAGS) -I$(CERTIROCQ_RUNTIME) -c $< -o $@
 bytestring-c: examples/bytestring/prog.c examples/bytestring/main.c examples/bytestring/gc_stack.o examples/bytestring/glue.c examples/bytestring/prims.c
-	cd examples/bytestring && $(CC) $(CFLAGS) $(EXAMPLE_RUNTIME_INCLUDES) -w -g -o prog main.c gc_stack.o prog.c glue.c prims.c
+	cd examples/bytestring && $(CC) $(CFLAGS) $(EXAMPLE_RUNTIME_INCLUDES) -w -Wno-error=int-conversion -g -o prog main.c gc_stack.o prog.c glue.c prims.c ../../$(CERTIROCQ_RUNTIME)/certirocq_gc.c
 examples/bytestring/prims.v: examples/bytestring/prims.c examples/bytestring/glue.h $(GC_HEADERS)
 	clightgen $(RUNTIME_INCLUDES) -normalize -DVERIFFI -DCOMPCERT $< -o $@
 examples/bytestring/glue.v: examples/bytestring/glue.c examples/bytestring/glue.h $(GC_HEADERS)
@@ -72,10 +75,10 @@ examples/bytestring/glue.v: examples/bytestring/glue.c examples/bytestring/glue.
 
 examples/compose/glue.c examples/compose/glue.h examples/compose/prog.c examples/compose/prog.h: examples/compose/gluegen.v examples/compose/prog.vo
 	$(TIMER) $(COQC) $(COQDEBUG) $(COQFLAGS) $(COQLIBS) $<
-examples/compose/gc_stack.o: $(GCDIR)/gc_stack.c $(GC_HEADERS)
-	$(CC) $(CFLAGS) $(RUNTIME_INCLUDES) -c $< -o $@
+examples/compose/gc_stack.o: $(CERTIROCQ_RUNTIME)/gc_stack.c $(CERTIROCQ_GC_HEADERS)
+	$(CC) $(CFLAGS) -I$(CERTIROCQ_RUNTIME) -c $< -o $@
 compose-c: examples/compose/prog.c examples/compose/main.c examples/compose/gc_stack.o examples/compose/glue.c examples/compose/prims.c
-	cd examples/compose && $(CC) $(CFLAGS) $(EXAMPLE_RUNTIME_INCLUDES) -w -g -o prog main.c gc_stack.o prog.c glue.c prims.c
+	cd examples/compose && $(CC) $(CFLAGS) $(EXAMPLE_RUNTIME_INCLUDES) -w -g -o prog main.c gc_stack.o prog.c glue.c prims.c ../../$(CERTIROCQ_RUNTIME)/certirocq_gc.c
 examples/compose/prims.v: examples/compose/prims.c examples/compose/glue.h $(GC_HEADERS)
 	clightgen $(RUNTIME_INCLUDES) -normalize -DVERIFFI -DCOMPCERT $< -o $@
 examples/compose/glue.v: examples/compose/glue.c examples/compose/glue.h $(GC_HEADERS)

@@ -76,7 +76,7 @@ Section L1Constructors.
     | Ast.tRel n => get_from_ctx ctx n
     | Ast.tInd ind _ => dInd ind
     | Ast.tProd _ e1 e2 => dFun
-    | Ast.tSort _ => dSort
+    | Ast.tUniv _ => dSort
     | Ast.tApp hd args =>
         dApp (dissect_type ctx hd) (map (dissect_type ctx) args)
     | _ => dInvalid
@@ -132,7 +132,7 @@ Section L1Constructors.
   Eval compute in (dissect_types [] (dInd (top_kn "color") :: nil) change).
 
   (* Definition c := tProd (nNamed "a"%string) *)
-  (*                   (tSort ((Level.Level "Top.43", false) :: nil)) *)
+  (*                   (tUniv ((Level.Level "Top.43", false) :: nil)) *)
   (*                   (tProd nAnon (tRel 0) (tRel 2)). *)
   (* Eval compute in (dissect_types 0 (dInd "Top.test" :: nil) c). *)
 
@@ -140,7 +140,7 @@ Section L1Constructors.
   Eval compute in (dissect_types 0 (dInd "Coq.Init.Datatypes.nat" :: nil) s).
 
   Definition no := tProd (nNamed "a"%string)
-                     (tSort ((Level.Level "Top.40", false) :: nil))
+                     (tUniv ((Level.Level "Top.40", false) :: nil))
                      (tProd nAnon (tRel 0)
                          (tProd nAnon (tApp (tRel 2) (tRel 1 :: nil))
                            (tProd nAnon (tApp (tRel 3) (tRel 2 :: nil))
@@ -281,7 +281,7 @@ Module DB.
         | tEvar ev args =>
             args' <- monad_map (go ctx) args ;;
             ret (tEvar ev args')
-        | tSort s =>
+        | tUniv s =>
           ret t
         | tCast t kind v =>
             t' <- go ctx t ;;
@@ -366,7 +366,7 @@ Module DB.
         | tEvar ev args =>
             args' <- monad_map (go ctx) args ;;
             ret (tEvar ev args')
-        | tSort s =>
+        | tUniv s =>
           ret t
         | tCast t kind v =>
             t' <- go ctx t ;;

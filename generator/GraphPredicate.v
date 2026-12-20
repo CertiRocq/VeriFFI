@@ -158,7 +158,7 @@ End Argumentation.
 
 Definition is_sort : Type := bool.
 Definition check_sort (t : any_term) : is_sort :=
-  match t with tSort _ => true | _ => false end.
+  match t with tUniv _ => true | _ => false end.
 Definition is_param : Type := bool.
 
 (* Takes the identifying information for a single inductive type

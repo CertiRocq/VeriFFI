@@ -38,3 +38,5 @@ Makefile.coq.conf
 /*.h
 .vscode/
 examples/*/prims.v
+examples/*/prog
+examples/*/prog.dSYM/

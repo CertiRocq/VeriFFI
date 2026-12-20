@@ -43,7 +43,7 @@ unsigned long long nat_to_ull(value n) {
   unsigned int i = 0;
 
   while(1) {
-    unsigned int tag = get_Coq_Init_Datatypes_nat_tag(temp);
+    unsigned int tag = get_Corelib_Init_Datatypes_nat_tag(temp);
     if(tag == S) {
       i++;
       temp = get_args(temp)[0];
@@ -57,7 +57,7 @@ unsigned long long nat_to_ull(value n) {
 typedef enum { PURE, BIND, SET, GET } mi;
 value runM(struct thread_info *tinfo, unsigned long long size, value init, value arr, value action) {
   value i, temp, arg0, arg1;
-  switch (get_prog_C_MI_tag(action)) {
+  switch (get_VeriFFI_examples_array_prog_C_MI_tag(action)) {
     case PURE:
       return get_args(action)[1];
     case BIND:
@@ -76,9 +76,9 @@ value runM(struct thread_info *tinfo, unsigned long long size, value init, value
         LIVEPOINTERS2_(tinfo, garbage_collect(tinfo), arr, arg1);
       }
       if (i < size) {
-        certicoq_modify(tinfo, (value *) arr + i, arg1);
+        mutable_update(tinfo, (value *) arr + i, arg1);
       }
-      return make_Coq_Init_Datatypes_unit_tt();
+      return make_Corelib_Init_Datatypes_unit_tt();
     case GET:
       arg0 = get_args(action)[0];
       i = nat_to_ull(arg0);
@@ -90,7 +90,7 @@ value runM(struct thread_info *tinfo, unsigned long long size, value init, value
   }
 }
 
-value array_runM(struct thread_info *tinfo, value a, value len, value init, value action) {
+value array_runM(struct thread_info *tinfo, value len, value init, value action) {
   size_t size = nat_to_ull(len);
   size_t nalloc = size + 1;
   // check if there's enough memory for the array (size + 1 word for header)

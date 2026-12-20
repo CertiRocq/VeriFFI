@@ -111,15 +111,15 @@ Polymorphic Definition create_reified
              (named_ctx : list (Kernames.ident * named_term))
            : TemplateMonad named_term :=
       match model_t', foreign_t' with
-      | tProd model_n (tSort model_s as model_t) model_b
-      , tProd foreign_n (tSort foreign_s as foreign_t) foreign_b =>
+      | tProd model_n (tUniv model_s as model_t) model_b
+      , tProd foreign_n (tUniv foreign_s as foreign_t) foreign_b =>
         '(h, H) <- fresh_aname "H" n ;;
         let named_ctx' : list (Kernames.ident * named_term) :=
             match binder_name n with
             | nNamed id => (h, tApp <% @InGraph %> [tVar id]) :: (id, t) :: named_ctx
             | _ => named_ctx end in
         rest <- go b index_ctx named_ctx' (pred num_params) ;;
-        let f := tLambda n (tSort s) (tLambda H (tApp <% @ctor_ann %> [tRel O]) rest) in
+        let f := tLambda n (tUniv s) (tLambda H (tApp <% @ctor_ann %> [tRel O]) rest) in
         ret (tApp <% @TYPEPARAM foreign_ann %> [f])
 
       | tProd model_n model_t model_b

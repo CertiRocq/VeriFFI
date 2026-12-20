@@ -1,62 +1,31 @@
 #!/usr/bin/env bash
-# This BUILD file corresponds, more or less, to docker/Dockerfile
-#RUN comments in this correspond, more or less, to commands in Dockerfile
+# This BUILD script follows INSTALL.md.
 
-OPAMJOBS ?= 1
+OPAMJOBS=${OPAMJOBS:-1}
+SWITCH=${SWITCH:-veriffi}
 
-# leave this out because it's linux-specific
-# RUN sudo apt-get update && sudo apt-get install -y libgmp-dev
+echo "RUN: git submodule update --init"
+git submodule update --init || exit 1
 
-# let's not name the switch 4.10.2 because the user might have some other ocaml-4.10.2-purpose switch
-# RUN opam switch create 4.10.2 && eval $(opam env)
-echo "RUN: opam update"
-opam update  # recommended
-echo "RUN: opam switch create veriffi-coq8.19.1 4.14.1"
-opam switch create veriffi-coq8.19.1 4.14.1  # this will fail if the switch already exists
-echo "RUN: opam switch veriffi-coq8.19.1"
-opam switch veriffi-coq8.19.1 # do this in case the previous command failed, harmless if succeeded
-eval $(opam env --switch=veriffi-coq8.19.1 --set-switch)
+echo "RUN: opam switch create $SWITCH ocaml-base-compiler.4.14.2"
+opam switch create $SWITCH ocaml-base-compiler.4.14.2  # this will fail if the switch already exists
+eval $(opam env --switch=$SWITCH --set-switch)
 
-# RUN opam repo add coq-released http://coq.inria.fr/opam/released && opam pin add coq 8.19.1
-echo "RUN: opam repo add coq-released http://coq.inria.fr/opam/released"
-opam repo add coq-released https://coq.inria.fr/opam/released
-echo "RUN: opam pin add coq 8.19.1"
-opam pin add coq 8.19.1 -y || exit 1
-echo "RUN: opam pin add coqide 8.19.1"
-opam pin add coqide 8.19.1 -y # all right if this one fails
+echo "RUN: opam repo add rocq-released https://rocq-prover.org/opam/released"
+opam repo add rocq-released https://rocq-prover.org/opam/released
 
-echo "RUN: git submodule update --init --checkout --recursive"
-git submodule update --init --checkout --recursive  || exit 1
+# CertiRocq main needs MetaRocq's unreleased 9.1 branch
+echo "RUN: opam pin add --no-action -y git+https://github.com/MetaRocq/metarocq.git#9.1"
+opam pin add --no-action -y git+https://github.com/MetaRocq/metarocq.git#9.1 || exit 1
 
-# certicoq is now a submodule of veriffi
-#  RUN cd && git clone https://github.com/joom/certicoq && cd ~/certicoq && git checkout coq-8.15 && git submodule update --init
+echo "RUN: cd certirocq; opam install --deps-only -y ."
+(cd certirocq; opam install --deps-only -y -j $OPAMJOBS .) || exit 1
+echo "RUN: cd certirocq; dune build -p rocq-certirocq; dune install rocq-certirocq"
+(cd certirocq; dune build -p rocq-certirocq -j $OPAMJOBS && dune install rocq-certirocq) || exit 1
 
-# no longer need metacoq from submodule, since certicoq uses the opam release of metacoq
-# echo "RUN: cd certicoq; opam pin -n -y submodules/metacoq"
-# (cd certicoq; opam pin -n -y submodules/metacoq) || exit 1
-echo "RUN: cd certicoq; opam pin -n -y . || exit 1"
-(cd certicoq; opam pin -n -y .) || exit 1
-echo "RUN: cd certicoq; opam install coq-certicoq --deps-only -y || exit 1"
-(cd certicoq; opam install coq-certicoq --deps-only -y) || exit 1
-echo "RUN: clang --version"
-clang --version || exit 1
+echo "RUN: opam install -y coq-vst.2.16"
+opam install -y -j $OPAMJOBS coq-vst.2.16 || exit 1
 
-# RUN cd ~/certicoq && opam install .
-echo "RUN: cd certicoq; opam install ."
-(cd certicoq; opam install . -y) || exit 1
-
-echo "RUN: opam install coq-vst.2.14"
-opam install coq-vst.2.14 -y || exit 1
-echo "RUN: opam install coq-vst-lib.2.14"
-opam install coq-vst-lib.2.14 -y || exit 1
-
-echo "RUN: cd CertiGraph; make -j $(OPAMJOBS) certigc"
-(cd CertiGraph; make -j $(OPAMJOBS) certigc) || exit 1
-
-
-# Now build VeriFFI itself
-echo "RUN: make -kj $(OPAMJOBS)"
-make -kj $(OPAMJOBS) || exit 1
-
-# USER opam
-# RUN /bin/bash
+# Now build VeriFFI itself (this also builds CertiGraph's certigc)
+echo "RUN: make"
+make || exit 1

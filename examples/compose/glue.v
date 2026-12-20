@@ -86,91 +86,26 @@ Definition _call : ident := $"call".
 Definition _closure : ident := $"closure".
 Definition _env : ident := $"env".
 Definition _fp : ident := $"fp".
-Definition _fun_lit : ident := $"fun_lit".
 Definition _func : ident := $"func".
 Definition _get_args : ident := $"get_args".
 Definition _get_boxed_ordinal : ident := $"get_boxed_ordinal".
 Definition _get_unboxed_ordinal : ident := $"get_unboxed_ordinal".
 Definition _heap : ident := $"heap".
 Definition _limit : ident := $"limit".
-Definition _lparen_lit : ident := $"lparen_lit".
 Definition _main : ident := $"main".
 Definition _nalloc : ident := $"nalloc".
 Definition _next : ident := $"next".
 Definition _odata : ident := $"odata".
 Definition _prev : ident := $"prev".
-Definition _prop_lit : ident := $"prop_lit".
 Definition _rem_limit : ident := $"rem_limit".
 Definition _root : ident := $"root".
-Definition _rparen_lit : ident := $"rparen_lit".
 Definition _space : ident := $"space".
-Definition _space_lit : ident := $"space_lit".
 Definition _spaces : ident := $"spaces".
 Definition _stack_frame : ident := $"stack_frame".
 Definition _start : ident := $"start".
 Definition _thread_info : ident := $"thread_info".
-Definition _type_lit : ident := $"type_lit".
-Definition _unk_lit : ident := $"unk_lit".
 Definition _t'1 : ident := 128%positive.
-
-Definition v_lparen_lit := {|
-  gvar_info := (tarray tschar 2);
-  gvar_init := (Init_int8 (Int.repr 40) :: Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
-
-Definition v_rparen_lit := {|
-  gvar_info := (tarray tschar 2);
-  gvar_init := (Init_int8 (Int.repr 41) :: Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
-
-Definition v_space_lit := {|
-  gvar_info := (tarray tschar 2);
-  gvar_init := (Init_int8 (Int.repr 32) :: Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
-
-Definition v_fun_lit := {|
-  gvar_info := (tarray tschar 6);
-  gvar_init := (Init_int8 (Int.repr 60) :: Init_int8 (Int.repr 102) ::
-                Init_int8 (Int.repr 117) :: Init_int8 (Int.repr 110) ::
-                Init_int8 (Int.repr 62) :: Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
-
-Definition v_type_lit := {|
-  gvar_info := (tarray tschar 7);
-  gvar_init := (Init_int8 (Int.repr 60) :: Init_int8 (Int.repr 116) ::
-                Init_int8 (Int.repr 121) :: Init_int8 (Int.repr 112) ::
-                Init_int8 (Int.repr 101) :: Init_int8 (Int.repr 62) ::
-                Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
-
-Definition v_unk_lit := {|
-  gvar_info := (tarray tschar 6);
-  gvar_init := (Init_int8 (Int.repr 60) :: Init_int8 (Int.repr 117) ::
-                Init_int8 (Int.repr 110) :: Init_int8 (Int.repr 107) ::
-                Init_int8 (Int.repr 62) :: Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
-
-Definition v_prop_lit := {|
-  gvar_info := (tarray tschar 7);
-  gvar_init := (Init_int8 (Int.repr 60) :: Init_int8 (Int.repr 112) ::
-                Init_int8 (Int.repr 114) :: Init_int8 (Int.repr 111) ::
-                Init_int8 (Int.repr 112) :: Init_int8 (Int.repr 62) ::
-                Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
-|}.
+Definition _t'2 : ident := 129%positive.
 
 Definition f_get_unboxed_ordinal := {|
   fn_return := tulong;
@@ -223,18 +158,35 @@ Definition f_call := {|
   fn_temps := ((__f, (talignas 3%N (tptr tvoid))) ::
                (__envi, (talignas 3%N (tptr tvoid))) ::
                (__tmp, (talignas 3%N (tptr tvoid))) ::
-               (_t'1, (talignas 3%N (tptr tvoid))) :: nil);
+               (_t'1, (talignas 3%N (tptr tvoid))) ::
+               (_t'2,
+                (tptr (Tfunction
+                        ((tptr (Tstruct _thread_info noattr)) ::
+                         (talignas 3%N (tptr tvoid)) ::
+                         (talignas 3%N (tptr tvoid)) :: nil)
+                        (talignas 3%N (tptr tvoid)) cc_default))) :: nil);
   fn_body :=
 (Ssequence
-  (Sset __f
-    (Efield
-      (Ederef
-        (Ecast (Etempvar __clo (talignas 3%N (tptr tvoid)))
-          (tptr (Tstruct _closure noattr))) (Tstruct _closure noattr)) _func
-      (tptr (Tfunction
-              ((tptr (Tstruct _thread_info noattr)) ::
-               (talignas 3%N (tptr tvoid)) :: (talignas 3%N (tptr tvoid)) ::
-               nil) (talignas 3%N (tptr tvoid)) cc_default))))
+  (Ssequence
+    (Sset _t'2
+      (Efield
+        (Ederef
+          (Ecast (Etempvar __clo (talignas 3%N (tptr tvoid)))
+            (tptr (Tstruct _closure noattr))) (Tstruct _closure noattr))
+        _func
+        (tptr (Tfunction
+                ((tptr (Tstruct _thread_info noattr)) ::
+                 (talignas 3%N (tptr tvoid)) ::
+                 (talignas 3%N (tptr tvoid)) :: nil)
+                (talignas 3%N (tptr tvoid)) cc_default))))
+    (Sset __f
+      (Ecast
+        (Etempvar _t'2 (tptr (Tfunction
+                               ((tptr (Tstruct _thread_info noattr)) ::
+                                (talignas 3%N (tptr tvoid)) ::
+                                (talignas 3%N (tptr tvoid)) :: nil)
+                               (talignas 3%N (tptr tvoid)) cc_default)))
+        (talignas 3%N (tptr tvoid)))))
   (Ssequence
     (Sset __envi
       (Efield
@@ -534,10 +486,6 @@ Definition global_definitions : list (ident * globdef fundef type) :=
                      {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
      (tint :: nil) tvoid
      {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|})) ::
- (_lparen_lit, Gvar v_lparen_lit) :: (_rparen_lit, Gvar v_rparen_lit) ::
- (_space_lit, Gvar v_space_lit) :: (_fun_lit, Gvar v_fun_lit) ::
- (_type_lit, Gvar v_type_lit) :: (_unk_lit, Gvar v_unk_lit) ::
- (_prop_lit, Gvar v_prop_lit) ::
  (_get_unboxed_ordinal, Gfun(Internal f_get_unboxed_ordinal)) ::
  (_get_boxed_ordinal, Gfun(Internal f_get_boxed_ordinal)) ::
  (_get_args, Gfun(Internal f_get_args)) :: (_call, Gfun(Internal f_call)) ::
@@ -545,26 +493,24 @@ Definition global_definitions : list (ident * globdef fundef type) :=
 
 Definition public_idents : list ident :=
 (_call :: _get_args :: _get_boxed_ordinal :: _get_unboxed_ordinal ::
- _prop_lit :: _unk_lit :: _type_lit :: _fun_lit :: _space_lit ::
- _rparen_lit :: _lparen_lit :: ___builtin_debug :: ___builtin_fmin ::
- ___builtin_fmax :: ___builtin_fnmsub :: ___builtin_fnmadd ::
- ___builtin_fmsub :: ___builtin_fmadd :: ___builtin_clsll ::
- ___builtin_clsl :: ___builtin_cls :: ___builtin_expect ::
- ___builtin_unreachable :: ___builtin_va_end :: ___builtin_va_copy ::
- ___builtin_va_arg :: ___builtin_va_start :: ___builtin_membar ::
- ___builtin_annot_intval :: ___builtin_annot :: ___builtin_sel ::
- ___builtin_memcpy_aligned :: ___builtin_sqrt :: ___builtin_fsqrt ::
- ___builtin_fabsf :: ___builtin_fabs :: ___builtin_ctzll ::
- ___builtin_ctzl :: ___builtin_ctz :: ___builtin_clzll :: ___builtin_clzl ::
- ___builtin_clz :: ___builtin_bswap16 :: ___builtin_bswap32 ::
- ___builtin_bswap :: ___builtin_bswap64 :: ___compcert_i64_umulh ::
- ___compcert_i64_smulh :: ___compcert_i64_sar :: ___compcert_i64_shr ::
- ___compcert_i64_shl :: ___compcert_i64_umod :: ___compcert_i64_smod ::
- ___compcert_i64_udiv :: ___compcert_i64_sdiv :: ___compcert_i64_utof ::
- ___compcert_i64_stof :: ___compcert_i64_utod :: ___compcert_i64_stod ::
- ___compcert_i64_dtou :: ___compcert_i64_dtos :: ___compcert_va_composite ::
- ___compcert_va_float64 :: ___compcert_va_int64 :: ___compcert_va_int32 ::
- nil).
+ ___builtin_debug :: ___builtin_fmin :: ___builtin_fmax ::
+ ___builtin_fnmsub :: ___builtin_fnmadd :: ___builtin_fmsub ::
+ ___builtin_fmadd :: ___builtin_clsll :: ___builtin_clsl :: ___builtin_cls ::
+ ___builtin_expect :: ___builtin_unreachable :: ___builtin_va_end ::
+ ___builtin_va_copy :: ___builtin_va_arg :: ___builtin_va_start ::
+ ___builtin_membar :: ___builtin_annot_intval :: ___builtin_annot ::
+ ___builtin_sel :: ___builtin_memcpy_aligned :: ___builtin_sqrt ::
+ ___builtin_fsqrt :: ___builtin_fabsf :: ___builtin_fabs ::
+ ___builtin_ctzll :: ___builtin_ctzl :: ___builtin_ctz :: ___builtin_clzll ::
+ ___builtin_clzl :: ___builtin_clz :: ___builtin_bswap16 ::
+ ___builtin_bswap32 :: ___builtin_bswap :: ___builtin_bswap64 ::
+ ___compcert_i64_umulh :: ___compcert_i64_smulh :: ___compcert_i64_sar ::
+ ___compcert_i64_shr :: ___compcert_i64_shl :: ___compcert_i64_umod ::
+ ___compcert_i64_smod :: ___compcert_i64_udiv :: ___compcert_i64_sdiv ::
+ ___compcert_i64_utof :: ___compcert_i64_stof :: ___compcert_i64_utod ::
+ ___compcert_i64_stod :: ___compcert_i64_dtou :: ___compcert_i64_dtos ::
+ ___compcert_va_composite :: ___compcert_va_float64 ::
+ ___compcert_va_int64 :: ___compcert_va_int32 :: nil).
 
 Definition prog : Clight.program := 
   mkprogram composites global_definitions public_idents _main Logic.I.

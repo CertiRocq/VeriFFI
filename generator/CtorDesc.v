@@ -116,14 +116,14 @@ Polymorphic Definition create_reified
            (* unprocessed number of parameters left on the type *)
              (num_params : nat) : TemplateMonad named_term :=
       match t, num_params with
-      | tProd n (tSort s as t) b , S n' =>
+      | tProd n (tUniv s as t) b , S n' =>
         '(h, H) <- fresh_aname "H" n ;;
         let named_ctx' : list (Kernames.ident * named_term) :=
             match binder_name n with
             | nNamed id => (h, tApp <% @InGraph %> [tVar id]) :: (id, t) :: named_ctx
             | _ => named_ctx end in
         rest <- go b index_ctx named_ctx' (pred num_params) ;;
-        let f := tLambda n (tSort s) (tLambda H (tApp <% @ctor_ann %> [tRel O]) rest) in
+        let f := tLambda n (tUniv s) (tLambda H (tApp <% @ctor_ann %> [tRel O]) rest) in
         ret (tApp <% @TYPEPARAM ctor_ann %> [f])
 
       | tProd n t b , O =>

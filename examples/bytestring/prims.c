@@ -377,9 +377,9 @@ typedef enum { PURE, BIND, PRINT, SCAN } M;
 
 /* tag function generated in glue.h: get_VeriFFI_examples_bytestring_prog_C_MI_tag */
 
-value runM(struct thread_info * tinfo, value a, value instream, value outstream, value action)
+value runM(struct thread_info * tinfo, value instream, value outstream, value action)
 {
-  /* a is computationally irrelevant, any valid reptype can be passed */
+  /* CertiRocq does not pass the type argument of C.runM */
   value temp, arg0, arg1;
   BEGINFRAME(tinfo,4)
   switch ((M) get_VeriFFI_examples_bytestring_prog_C_MI_tag(action)) {
@@ -389,12 +389,12 @@ value runM(struct thread_info * tinfo, value a, value instream, value outstream,
       arg0 = get_args(action)[2];
       arg1 = get_args(action)[3];
       temp = LIVEPOINTERS3(tinfo,
-			   runM(tinfo, (value)1ULL, instream, outstream, arg0),
+			   runM(tinfo, instream, outstream, arg0),
 			   arg1,instream,outstream);
       temp = LIVEPOINTERS2(tinfo,
 			   call(tinfo,arg1,temp),
 			   instream, outstream);
-      return runM(tinfo, (value)1ULL, instream, outstream, temp);
+      return runM(tinfo, instream, outstream, temp);
     case PRINT:
       {
         value s = *((value *) action);

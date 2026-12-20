@@ -2,52 +2,59 @@
 
 ## Prerequisites
 
-This installation requires opam.
+- opam 2.1 or later, initialized with `opam init`
+- git, GNU make and a C compiler (clang)
+- GMP, used by the CertiRocq runtime (`brew install gmp` on macOS)
 
-## 1. Set up the opam environment
+## 1. Get the sources
 
-An opam branch with  OCaml 4.14.2: is required; for example, create a fresh opam switch:
-
-```sh
-opam switch create veriffi 4.14.2
-eval "$(opam env)"
-```
-
-Add the Rocq package repository to the switch and update the package index:
-
-```sh
-opam repo add rocq-released https://rocq-prover.org/opam/released --switch=veriffi
-opam update
-```
-
-Install Rocq 9.1.1, CompCert 3.17, VST 2.16, and CertiRocq:
-
-```sh
-opam install \
-    coq.9.1.1 \
-    coq-compcert.3.17 \
-    coq-vst.2.16 \
-    rocq-certirocq.0.9.1+9.1
-```
-
-## 2. Obtain the sources
-
-Clone the Rocq 9.1-compatible branch of VeriFFI:
+Clone the Rocq 9.1-compatible branch of VeriFFI with its submodules:
 
 ```sh
 git clone -b rocq91-compat https://github.com/CertiRocq/VeriFFI.git
 cd VeriFFI
-```
-
-Initialise the Git submodules:
-
-```sh
 git submodule update --init
 ```
 
-This checks out the required revisions of CertiGraph and CertiRocq. 
+This checks out the required revisions of
+[CertiGraph](https://github.com/CertiGraph/CertiGraph) and
+[CertiRocq](https://github.com/CertiRocq/certirocq) (on its `main` branch).
 
-## 3. Build VeriFFI
+## 2. Set up the opam environment
+
+Create a switch with OCaml 4.14.2 and add the Rocq package repository:
+
+```sh
+opam switch create veriffi ocaml-base-compiler.4.14.2
+eval $(opam env --switch=veriffi --set-switch)
+opam repo add rocq-released https://rocq-prover.org/opam/released
+```
+
+## 3. Install CertiRocq
+
+CertiRocq's `main` branch depends on a version of MetaRocq that has not been
+released yet. Pin MetaRocq to its `9.1` branch, then install the dependencies
+of CertiRocq (Rocq 9.1, CompCert 3.17, MetaRocq, ...) and CertiRocq itself
+from the `certirocq` submodule:
+
+```sh
+opam pin add --no-action -y git+https://github.com/MetaRocq/metarocq.git#9.1
+cd certirocq
+opam install --deps-only -y .
+dune build -p rocq-certirocq
+dune install rocq-certirocq
+cd ..
+```
+
+See `certirocq/INSTALL.md` for more details.
+
+## 4. Install VST
+
+```sh
+opam install -y coq-vst.2.16
+```
+
+## 5. Build VeriFFI
 
 From the root of the VeriFFI repository, run:
 
