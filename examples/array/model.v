@@ -78,8 +78,8 @@ Module Array_Proofs.
                 @RES _ _ (@transparent A (@foreign_in_graph _ P_A))))))
      ; foreign_fn := @C.runM
      ; model_fn := fun '(A; (_; (len; (init; (f; tt))))) => @FM.runM A len init f
-     ; fn_arity := 4
-     ; c_name := "m_runM"
+     ; fn_arity := 3
+     ; c_name := "array_runM"
      |}.
 
   Definition set_desc : fn_desc :=

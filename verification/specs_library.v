@@ -60,6 +60,45 @@ Definition heap_rest_rep {cs: compspecs} (hp: heap): mpred :=
   iter_sepcon space_rest_rep hp.(spaces).
 *)
 
+(* CertiGraph splits the [thread_info] struct of [before_gc_thread_info_rep] into
+   its fields and its [args], owned separately by the collector's specifications.
+   The proofs here use it as one struct, as CertiGraph did before. *)
+Lemma before_gc_thread_info_rep_eq sh (t_info : GCGraph.thread_info) ti :
+  spatial_gcgraph.before_gc_thread_info_rep sh t_info ti =
+  (data_at sh env_graph_gc.thread_info_type
+     (offset_val (WORD_SIZE * used_space (heap_head (pt_heap (ti_heap t_info))))
+        (space_start (heap_head (pt_heap (ti_heap t_info)))),
+       (offset_val (WORD_SIZE * available_space (heap_head (pt_heap (ti_heap t_info))))
+          (space_start (heap_head (pt_heap (ti_heap t_info)))),
+         (t_info.(ti_heap_p), (t_info.(ti_args), (ti_fp t_info,
+           (Vptrofs (t_info.(ti_nalloc)), nullval)))))) ti *
+   frames_rep sh (ti_frames t_info) *
+   heap_management_rep sh t_info)%logic.
+Proof.
+  unfold spatial_gcgraph.before_gc_thread_info_rep,
+         spatial_gcgraph.before_gc_thread_info_shell_rep.
+  cbv zeta.
+  rewrite <- spatial_gcgraph.thread_info_fields_args_eq.
+  apply pred_ext; cancel.
+Qed.
+
+(* The [thread_info] struct as the fields that [garbage_collect] takes and the
+   [args], which its callers keep *)
+Lemma thread_info_split sh alloc limit hp args fp nalloc t :
+  @data_at env_graph_gc.CompSpecs sh env_graph_gc.thread_info_type
+    (alloc, (limit, (hp, (args, (fp, (nalloc, nullval)))))) t
+  = (spatial_gcgraph.thread_info_fields_rep sh alloc limit hp fp nalloc t *
+     @field_at env_graph_gc.CompSpecs sh env_graph_gc.thread_info_type
+       [StructField gc_stack._args] args t)%logic.
+Proof.
+  unfold spatial_gcgraph.thread_info_fields_rep.
+  apply pred_ext; unfold_data_at (data_at _ _ _ t); cancel.
+Qed.
+
+(* Unfolds [before_gc_thread_info_rep] to its form above *)
+Ltac unfold_before_gc_thread_info_rep :=
+  rewrite ?before_gc_thread_info_rep_eq.
+
 (* Full condition for the garbage collector *)
 Definition full_gc g
     (t_info : GCGraph.thread_info) roots outlier ti rh rmst sh gv :=

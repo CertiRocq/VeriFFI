@@ -249,6 +249,25 @@ Defined.
 make_cs_preserve env_graph_gc.CompSpecs filteredCompSpecs.
 Defined.
 
+(* Not an instance: only for [thread_info_split_filtered] *)
+Definition CCE4: change_composite_env filteredCompSpecs env_graph_gc.CompSpecs.
+make_cs_preserve filteredCompSpecs env_graph_gc.CompSpecs.
+Defined.
+
+(* The thread_info struct, as the code above sees it, as the fields that
+   garbage_collect takes and its args, which stay with the caller *)
+Lemma thread_info_split_filtered sh alloc limit hp args fp nalloc t :
+  @data_at filteredCompSpecs sh env_graph_gc.thread_info_type
+    (alloc, (limit, (hp, (args, (fp, (nalloc, nullval)))))) t
+  |-- spatial_gcgraph.thread_info_fields_rep sh alloc limit hp fp nalloc t *
+      @field_at env_graph_gc.CompSpecs sh env_graph_gc.thread_info_type
+        [StructField gc_stack._args] args t.
+Proof.
+  pose CCE4.
+  limited_change_compspecs env_graph_gc.CompSpecs.
+  rewrite thread_info_split. apply derives_refl.
+Qed.
+
 Lemma is_pointer_or_integer_rep_type_val:
   forall {A} `{InG: InGraph A} g outlier (n: A) p,
    is_in_graph g outlier n p ->
@@ -280,8 +299,10 @@ Lemma before_gc_thread_info_rep_fold :
   |-- spatial_gcgraph.before_gc_thread_info_rep sh t_info ti.
 Proof.
   intros.
-  unfold spatial_gcgraph.before_gc_thread_info_rep.
-  simpl.
+  unfold spatial_gcgraph.before_gc_thread_info_rep,
+         spatial_gcgraph.before_gc_thread_info_shell_rep.
+  rewrite <- spatial_gcgraph.thread_info_fields_args_eq.
+  subst sp.
   cancel.
 Qed.
 
@@ -891,7 +912,7 @@ assert (H := I).
 unfold GC_SAVE1.
 abbreviate_semax.
   unfold specs_library.full_gc.
-  unfold before_gc_thread_info_rep (*;  limited_change_compspecs CompSpecs*).
+  unfold_before_gc_thread_info_rep.
   Intros.
   limited_change_compspecs filteredCompSpecs.
   forward.
@@ -948,7 +969,7 @@ forward_call
    exterior_t_of_rep_type v0 :: roots, outlier,
    rs_heap (ti_heap t_info'), ([] : remset)). *)
   *
-   unfold before_gc_thread_info_rep.
+   unfold_before_gc_thread_info_rep.
    rewrite <- STARTeq.
    change (ti_heap t_info) with (ti_heap t_info').
    change (ti_fp t_info') with v___FRAME__.
@@ -957,14 +978,15 @@ forward_call
      by (rewrite Vptrofs_unfold_true by reflexivity;
          rewrite ptrofs_to_int64_repr by reflexivity; auto). 
 
-  unfold spatial_gcgraph.gc_sep.
-
-  unfold before_gc_thread_info_rep.
+  (* garbage_collect takes the fields of the thread_info, its args stay in the frame *)
+  unfold spatial_gcgraph.gc_shell_sep,
+         spatial_gcgraph.before_gc_thread_info_shell_rep.
 
   change (heap_management_rep sh t_info')
     with (heap_management_rep sh t_info).
 
-  limited_change_compspecs filteredCompSpecs.
+  try limited_change_compspecs filteredCompSpecs.
+  sep_apply thread_info_split_filtered.
   unfold remset_rep.
   simpl. 
   change (ti_fp t_info') with v___FRAME__.
@@ -999,7 +1021,7 @@ cancel.
    simpl snd in *. simpl fst in *.
    rename H10 into FSE. rename H11 into ROOM.
    forward.
-   unfold before_gc_thread_info_rep.
+   unfold_before_gc_thread_info_rep.
    simpl in FSE. unfold frames'' in FSE.
    remember (ti_frames t_info3) as frames3.
    inversion FSE; clear FSE.
@@ -1010,8 +1032,9 @@ cancel.
    destruct s3 as [ | v0x s3]. exfalso;  list_solve.
    destruct s3. 2: exfalso; list_solve.
 
-    unfold spatial_gcgraph.gc_sep.
-    unfold spatial_gcgraph.before_gc_thread_info_rep.
+    unfold spatial_gcgraph.gc_shell_sep,
+           spatial_gcgraph.before_gc_thread_info_shell_rep,
+           spatial_gcgraph.thread_info_fields_rep.
 
 
 rewrite <- H15.
@@ -1034,8 +1057,9 @@ sep_apply (frames_rep_pop sh v___FRAME__ v___ROOT__ [v0x] r2).
    pose (t_info4 := {|
     ti_heap_p := ti_heap_p t_info3;
     ti_heap := ti_heap t_info3;
-    ti_args := ti_args t_info3;
-    arg_size := arg_size t_info3;
+    (* garbage_collect does not own the args: they are the ones of before the call *)
+    ti_args := ti_args t_info;
+    arg_size := arg_size t_info;
     ti_frames := r2;
     ti_nalloc := ti_nalloc t_info3
   |} ).
@@ -1161,7 +1185,7 @@ sep_apply (frames_rep_pop sh v___FRAME__ v___ROOT__ [v0x] r2).
          rewrite Ptrofs.unsigned_repr in ROOM by rep_lia.
          unfold headroom in *. simpl. lia.
       ++ apply gc_graph_iso_cons_roots_inv in ISO; auto.
-    -- unfold before_gc_thread_info_rep, frame_rep_.
+    -- unfold_before_gc_thread_info_rep; unfold frame_rep_.
       limited_change_compspecs filteredCompSpecs.
       unfold ti_fp.
       unfold t_info4; simpl.
@@ -1179,11 +1203,16 @@ sep_apply (frames_rep_pop sh v___FRAME__ v___ROOT__ [v0x] r2).
         with (heap_management_rep sh t_info3).
       cancel.
       sep_apply Hx. cancel.
+      pose CCE4.
+      limited_change_compspecs env_graph_gc.CompSpecs.
+      rewrite thread_info_split.
+      unfold spatial_gcgraph.thread_info_fields_rep.
+      cancel.
 
   + forward.
     apply headroom_check in H6; [ | rep_lia].
     Exists g v0 roots t_info rh rmst.
-    unfold specs_library.full_gc, before_gc_thread_info_rep.
+    unfold specs_library.full_gc; unfold_before_gc_thread_info_rep.
     rewrite <- STARTeq.
     limited_change_compspecs filteredCompSpecs. 
     entailer!!.

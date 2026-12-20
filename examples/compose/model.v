@@ -22,10 +22,12 @@ Module Compose_Proofs.
            @TYPEPARAM _ (fun C R_C =>
              @ARG _ (B -> C) (@transparent _ (@InGraph_fun _ _ (@foreign_in_graph B R_B) (@foreign_in_graph C R_C))) (fun g =>
                @ARG _ (A -> B) (@transparent _ (@InGraph_fun _ _ (@foreign_in_graph A R_A) (@foreign_in_graph B R_B))) (fun f =>
-                 @RES _ (A -> C) (@transparent _ (@InGraph_fun _ _ (@foreign_in_graph A R_A) (@foreign_in_graph C R_C))))))))
+                 (* CertiRocq passes the argument of the resulting function too *)
+                 @ARG _ A (@transparent _ (@foreign_in_graph A R_A)) (fun x =>
+                   @RES _ C (@transparent _ (@foreign_in_graph C R_C))))))))
      ; foreign_fn := @C.compose
-     ; model_fn := fun '(A; (_; (B; (_; (C; (_; (g; (f; tt)))))))) => @FM.compose A B C g f
-     ; fn_arity := 5
+     ; model_fn := fun '(A; (_; (B; (_; (C; (_; (g; (f; (x; tt))))))))) => @FM.compose A B C g f x
+     ; fn_arity := 3
      ; c_name := "compose"
      |}.
 

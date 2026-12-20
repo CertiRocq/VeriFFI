@@ -173,11 +173,13 @@ Definition ctor_desc_gen {T : Type} (ctor_val : T) : TemplateMonad unit :=
 
         newName <- tmFreshName "new"%bs ;;
         reflected <- tmLemma newName (@reflector ctor_ann T ctor_val reified) ;;
+        (* The tag of the constructor in the compiled program *)
+        tags <- lookup_ctor_tags ind ;;
 
         let d := {| ctor_name := cstr_name ctor
                   ; ctor_reified := reified
                   ; ctor_reflected := reflected
-                  ; ctor_tag := ctor_tag
+                  ; ctor_tag := ctor_position tags ctor_tag
                   ; ctor_arity := cstr_arity ctor
                   |} in
 
@@ -211,11 +213,13 @@ Definition ctor_descs_gen {kind : Type} (Tau : kind) : TemplateMonad unit :=
 
       newName <- tmFreshName "new"%bs ;;
       reflected <- tmLemma newName (@reflector ctor_ann T ctor_val reified) ;;
+      (* The tag of the constructor in the compiled program *)
+      tags <- lookup_ctor_tags ind ;;
 
       let d := {| ctor_name := cstr_name ctor
                 ; ctor_reified := reified
                 ; ctor_reflected := reflected
-                ; ctor_tag := ctor_count
+                ; ctor_tag := ctor_position tags ctor_count
                 ; ctor_arity := cstr_arity ctor
                 |} in
 

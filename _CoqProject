@@ -24,6 +24,7 @@ library/modelled.v
 verification/specs_library.v
 verification/specs_general.v
 verification/proofs_library_general.v
+verification/arity_check.v
 
 # examples/uint63z/prog.v
 # examples/uint63z/glue.v
@@ -37,15 +38,21 @@ examples/uint63nat/model.v
 examples/uint63nat/specs.v
 examples/uint63nat/Verif_prog_general.v
 examples/uint63nat/prims_verif.v
+examples/uint63nat/prog_clight.v
+examples/uint63nat/arity.v
 
 examples/compose/prog.v
 examples/compose/model.v
 examples/compose/glue.v
 examples/compose/prims.v
+examples/compose/prog_clight.v
+examples/compose/arity.v
 
 examples/array/prog.v
 examples/array/model.v
 examples/array/glue.v
+examples/array/prog_clight.v
+examples/array/arity.v
 
 examples/bytestring/prog.v
 examples/bytestring/model.v
@@ -54,3 +61,5 @@ examples/bytestring/Verif_prog.v
 examples/bytestring/prims.v
 examples/bytestring/specs.v
 examples/bytestring/prims_verif.v
+examples/bytestring/prog_clight.v
+examples/bytestring/arity.v

@@ -40,3 +40,4 @@ Makefile.coq.conf
 examples/*/prims.v
 examples/*/prog
 examples/*/prog.dSYM/
+examples/*/prog_clight.v

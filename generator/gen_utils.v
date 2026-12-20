@@ -546,3 +546,85 @@ Module ConstSubstitution.
     end.
  End ConstSubstitution.
  
+(** * The order of the constructors in CertiRocq's compiled programs
+
+  [CertiRocq Extract Inductives [ ind => "c_type" [ t0 ... tn ] ]] reorders the
+  constructors of [ind] in the compiled program: the constructor at position [k] is
+  the one of index [tk] in the declaration (MetaRocq's [EReorderCstrs.reorder_list]).
+  The ordinals of the constructors in C, and the tags that the glue's [get_..._tag]
+  functions return, follow that order. CertiRocq keeps these registrations in its
+  plugin, out of reach of the generators: VeriFFI must be told the same tags, with an
+  instance of [CertiRocqCtorTags]. CertiRocq registers bool's, [ 1 0 ] (false = 0 and
+  true = 1, as in C), by default: its instance is below. *)
+Class CertiRocqCtorTags (ind : inductive) := certirocq_ctor_tags : list nat.
+
+Section CtorOrder.
+
+  (* The elements of [l] at the indices [tags], or [l] if one is missing: CertiRocq's
+     [reorder_list] (theories/Glue/glue.v) *)
+  Definition reorder_list {A} (tags : list nat) (l : list A) : list A :=
+    let fix aux tags :=
+      match tags with
+      | nil => Some nil
+      | t :: tags' =>
+        match nth_error l t, aux tags' with
+        | Some x, Some l' => Some (x :: l')
+        | _, _ => None
+        end
+      end in
+    match aux tags with
+    | Some l' => l'
+    | None => l
+    end.
+
+  Definition ctors_in_order {A} (tags : option (list nat)) (ctors : list A) : list A :=
+    match tags with
+    | None => ctors
+    | Some tags => reorder_list tags ctors
+    end.
+
+  (* The position, in the compiled program, of the constructor of index [i] *)
+  Definition ctor_position (tags : option (list nat)) (i : nat) : nat :=
+    match tags with
+    | None => i
+    | Some tags =>
+      let fix find k tags :=
+        match tags with
+        | nil => i
+        | t :: tags' => if Nat.eqb t i then k else find (S k) tags'
+        end in
+      find O tags
+    end.
+
+  (* [process_ctors] for the constructors in the order of the compiled program, given
+     in the order of their declaration *)
+  Definition process_ctors_in_order (tags : option (list nat))
+             (ctors : list Ast.Env.constructor_body) : list ctor_info :=
+    let infos := process_ctors (ctors_in_order tags ctors) in
+    map (fun i => match nth_error infos (ctor_position tags i) with
+                  | Some info => info
+                  | None => {| ctor_name := ""%bs
+                             ; ctor_arity := O
+                             ; ctor_ordinal := O
+                             ; ctor_type := tRel O |} (* impossible *)
+                  end)
+        (seq O (length ctors)).
+
+  (* The tags registered for [ind], if any *)
+  Polymorphic Definition lookup_ctor_tags (ind : inductive) : TemplateMonad (option (list nat)) :=
+    tmBind (tmInferInstance None (CertiRocqCtorTags ind)) (fun r =>
+    match r with
+    | my_Some tags => tmBind (tmEval all tags) (fun tags => tmReturn (Some tags))
+    | my_None => tmReturn None
+    end).
+
+End CtorOrder.
+
+(* CertiRocq's default registration (plugins/plugin/Loader.v) *)
+Definition bool_inductive : inductive :=
+  Eval compute in
+    match <% bool %> with
+    | tInd ind _ => ind
+    | _ => {| inductive_mind := (MPfile nil, ""%bs); inductive_ind := O |}
+    end.
+#[export] Instance bool_ctor_tags : CertiRocqCtorTags bool_inductive := [1; 0].

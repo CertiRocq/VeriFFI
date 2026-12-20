@@ -396,7 +396,7 @@ Intros v.
 (* rewrite decode_encode_Z by auto. *)
 forward.
 forward.
-unfold before_gc_thread_info_rep; limited_change_compspecs CompSpecs.
+unfold_before_gc_thread_info_rep; limited_change_compspecs CompSpecs.
 Intros.
 forward.
 forward.

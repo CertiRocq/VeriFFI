@@ -137,7 +137,7 @@ Lemma body_bump_allocptr:
   semax_body Vprog Gprog f_bump_allocptr bump_allocptr_spec.
 Proof.
 start_function.
-unfold full_gc, before_gc_thread_info_rep.
+unfold full_gc; unfold_before_gc_thread_info_rep.
 Intros.
 limited_change_compspecs CompSpecs.
 destruct (spaces_g0 _ _ _ _ _ H) as [? [? ?]].
@@ -154,7 +154,7 @@ apply allp_right; intro pk.
 apply -> wand_sepcon_adjoint.
 change (bump_alloc pp) with
   (add_node_ti 0 tinfo (AP_n pp) (enough_lemma (AP_n pp) (AP_ti pp) (AP_enough pp))).
-unfold full_gc, before_gc_thread_info_rep.
+unfold full_gc; unfold_before_gc_thread_info_rep.
 apply andp_right.
 2: { apply prop_right. unfold AP_newg. split.
      - apply add_node_gc_condition_prop; auto;
@@ -714,18 +714,22 @@ intros.
    apply Vlong_inj in H0; subst i0. clear - H.
    simpl in H.
 
-Local Ltac foo H := 
-   destruct (Val.eq _ _) in H; try discriminate; simpl in H;
-   destruct (quantity_eq Q64 _) in H; try discriminate; subst;
-   match type of H with context [Nat.eqb ?i ?n] => 
-       destruct (Nat.eqb_spec i n); try discriminate
-   end;
-   simpl in H; clear - H.
-   foo H.
-  repeat
-   match type of H with match ?c with _ => _ end = _ => destruct c; try discriminate; foo H end.
-   simpl snd.
-   shelve.  (* NOT TRUE.  This lemma works only in the forward direction,
+   (* Take apart the checks of [check_value] in H: the comparisons of the
+      fragment indices may be [Nat.eqb] or, reduced, matches on them *)
+   repeat
+     match type of H with
+     | context [Val.eq ?a ?b] =>
+       destruct (Val.eq a b); try discriminate; simpl in H
+     | context [quantity_eq ?a ?b] =>
+       destruct (quantity_eq a b); try discriminate; subst; simpl in H
+     | context [Nat.eqb ?i ?n] =>
+       destruct (Nat.eqb_spec i n); try discriminate; subst; simpl in H
+     | context [match ?n with O => _ | S _ => _ end] =>
+       destruct n; try discriminate; simpl in H
+     | context [match ?c with Undef => _ | Byte _ => _ | Fragment _ _ _ => _ end] =>
+       destruct c; try discriminate; simpl in H
+     end.
+   all: shelve.  (* NOT TRUE.  This lemma works only in the forward direction,
               because of Fragment.   For bytestring "pack", we only need the forward direction,
                but for "unpack" it will cause some annoyance.  One workaround for tha
                possible annoyance is that the C program can avoid using byte addressing
@@ -1068,7 +1072,7 @@ Proof.
  forward.
  change (Tpointer _ _) with int_or_ptr_type. simpl snd.
  unfold full_gc.
- unfold before_gc_thread_info_rep.
+ unfold_before_gc_thread_info_rep.
  Intros. rename H2 into RSOK.
  limited_change_compspecs CompSpecs.
  forward.
@@ -1585,8 +1589,16 @@ entailer!!.
    f_equal. autorewrite with sublist. reflexivity.
  }
  thaw FR1.
+ (* In Rocq 9, thaw leaves [match Pos.to_nat k with ...] in the SEP list *)
+ repeat match goal with |- context [PosDef.Pos.to_nat ?k] =>
+   let m := eval compute in (PosDef.Pos.to_nat k) in
+   change (PosDef.Pos.to_nat k) with m
+ end.
+ match goal with |- context [@SEPx ?A ?R] =>
+   let R' := eval cbv beta iota in R in change (@SEPx A R) with (@SEPx A R')
+ end.
  unfold full_gc.
- unfold before_gc_thread_info_rep.
+ unfold_before_gc_thread_info_rep.
  Intros.
  change (Tpointer _ _) with int_or_ptr_type.
  pose (rawf := map (fun i => RawUnboxed (Int64.unsigned i)) (bytes_to_words bytes) : list raw_field).
@@ -1694,6 +1706,7 @@ entailer!!.
    - fold sh'.
     erewrite data_at_singleton_array_eq by reflexivity.
     set (i := ((n - 1) * two_power_pos 10 + BYTESTRING_TAG)).
+    try change 252 with BYTESTRING_TAG.
     replace (BYTESTRING_TAG + 2 * (2 * (2 * (2 * (2 * (2 * (2 * (2 * (2 * (2 * Zlength rawf))))))))))
      with i
     by (unfold rawf,i; rewrite Zlength_map, bytes_len;

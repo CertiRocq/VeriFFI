@@ -614,7 +614,9 @@ Definition make_fix_single
            (mut : mutual_inductive_body)
            (one : one_inductive_body) : TemplateMonad (BasicAst.def named_term) :=
   let this_name := nNamed ("graph_predicate" ++ string_of_nat (inductive_ind ind)) in
-  prop <- matchmaker all_single_rep_tys quantifiers ind mut one tau (process_ctors (ind_ctors one)) ;;
+  tags <- lookup_ctor_tags ind ;;
+  prop <- matchmaker all_single_rep_tys quantifiers ind mut one tau
+            (process_ctors_in_order tags (ind_ctors one)) ;;
   let ty :=
       tProd (mkBindAnn (nNamed "g") Relevant) <% graph %>
        (tProd (mkBindAnn (nNamed "outlier") Relevant) <% outlier_t %>

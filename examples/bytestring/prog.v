@@ -46,11 +46,6 @@ Module C <: Bytestring.
   Axiom runM : forall {A} (instream outstream : stream), M A -> A.
 End C.
 
-(* CertiRocq maps bool to C's convention (false = 0, true = 1) by default.
-   VeriFFI's representation of inductives follows the order of the
-   constructors, so keep true = 0 and false = 1. *)
-CertiRocq Extract Inductives [ bool => "bool" [ 0 1 ] ].
-
 CertiRocq Register [
     C.append => "append" with tinfo,
     C.pack => "pack" with tinfo,

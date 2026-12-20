@@ -439,7 +439,7 @@ Definition composites : list composite_definition :=
     Member_plain _rem_limit (tptr (talignas 3%N (tptr tvoid))) :: nil)
    noattr ::
  Composite _heap Struct
-   (Member_plain _spaces (tarray (Tstruct _space noattr) 44) :: nil)
+   (Member_plain _spaces (tarray (Tstruct _space noattr) 40) :: nil)
    noattr ::
  Composite _stack_frame Struct
    (Member_plain _next (tptr (talignas 3%N (tptr tvoid))) ::

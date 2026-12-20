@@ -320,8 +320,8 @@ Qed.
                 @RES _ _ (@transparent A (@foreign_in_graph _ H_A))))))
      ; foreign_fn := @C.runM
      ; model_fn := fun '(A; (_; (i; (o; (m; tt))))) => @FM.runM A i o m
-     ; fn_arity := 4
-     ; c_name := "m_runM"
+     ; fn_arity := 3
+     ; c_name := "runM"
      |}.
 
   Definition print_desc : fn_desc :=

@@ -118,7 +118,7 @@ unsigned char ascii_to_char(value x) {
   unsigned char c = 0;
   for(unsigned int i = 0; i < 8; i++) {
     unsigned int tag = get_Corelib_Init_Datatypes_bool_tag(get_args(x)[i]);
-    c += !tag << i;
+    c += tag << i; /* CertiRocq's bool: false = 0, true = 1 */
   }
   return c;
 }

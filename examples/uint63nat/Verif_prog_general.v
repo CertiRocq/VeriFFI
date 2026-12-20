@@ -104,7 +104,7 @@ full_gc g t_info roots outlier ti sh |--
    spatial_gcgraph.graph_rep g).
 Proof.
 intros.
-  unfold full_gc, before_gc_thread_info_rep. Intros.
+  unfold full_gc; unfold_before_gc_thread_info_rep. Intros.
   rename H into gc_cond.
 
   (** General properties *)
@@ -338,7 +338,7 @@ semax_body Vprog Gprog
             f_alloc_make_Corelib_Init_Datatypes_nat_S
             (_alloc_make_Corelib_Init_Datatypes_nat_S, n_arguments 1024 1).
 Proof.
-alloc_start_function. unfold before_gc_thread_info_rep.
+alloc_start_function. unfold_before_gc_thread_info_rep.
 repeat match goal with
 | |- context [@field_at env_graph_gc.CompSpecs ?sh ?t ?gfs ?v ?p] =>
     replace (@field_at env_graph_gc.CompSpecs sh t gfs v p)
@@ -482,7 +482,7 @@ Proof.
     clear H3.
     rename H6 into Hsh.
     rename H11 into rem_set_ok_prop. 
-    unfold before_gc_thread_info_rep.
+    unfold_before_gc_thread_info_rep.
     assert (graph_has_gen_0 := graph_has_gen_O gr). 
     destruct (heap_head_cons (pt_heap (ti_heap tinfo))) as (g0&space_rest&SPACE_NONEMPTY&g0_eq).
     assert (isptr (space_start g0) /\  writable_share (space_sh g0) /\ generation_space_compatible gr (0%nat, nth_gen gr 0, g0)) as (isptr_g0&wsh_g0&comp_g0).
@@ -608,7 +608,7 @@ Exists (
 (* Precondition:
      The precondition of the actual general alloc entails the precondition of n_arguments. *)
   subst alloc limit.
-  unfold before_gc_thread_info_rep.
+  unfold_before_gc_thread_info_rep.
   unfold_data_at (data_at sh _ _ _).
   rewrite !isptr_eq. simpl. rewrite !Ptrofs.repr_signed.
   cancel.
@@ -757,6 +757,7 @@ cbn [spaces nth_space]. autorewrite with graph_add.
 
 
     (* thread_info_type *)
+    unfold_before_gc_thread_info_rep.
     unfold_data_at (data_at sh env_graph_gc.thread_info_type _  _).
     autorewrite with graph_add.
     

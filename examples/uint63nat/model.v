@@ -67,7 +67,7 @@ Module UInt63_Proofs.
      ; foreign_fn := C.from_nat
      ; model_fn := fun '(x; tt) => FM.from_nat x
      ; fn_arity := 1
-     ; c_name := "int63_from_nat"
+     ; c_name := "uint63_from_nat"
     |}.
 
   Definition to_nat_desc : fn_desc :=
@@ -77,7 +77,7 @@ Module UInt63_Proofs.
      ; foreign_fn := C.to_nat
      ; model_fn := fun '(x; tt) => FM.to_nat x
      ; fn_arity := 1
-     ; c_name := "int63_to_nat"
+     ; c_name := "uint63_to_nat"
      |}.
 
   Definition add_desc : fn_desc :=
@@ -88,7 +88,7 @@ Module UInt63_Proofs.
      ; foreign_fn := C.add
      ; model_fn := fun '(x; (y; tt)) => FM.add x y
      ; fn_arity := 2
-     ; c_name := "int63_add"
+     ; c_name := "uint63_add"
      |}.
 
   Definition mul_desc : fn_desc :=
@@ -99,7 +99,7 @@ Module UInt63_Proofs.
      ; foreign_fn := C.mul
      ; model_fn := fun '(x; (y; tt)) => FM.mul x y
      ; fn_arity := 2
-     ; c_name := "int63_mul"
+     ; c_name := "uint63_mul"
      |}.
 
   Axiom from_nat_spec : model_spec from_nat_desc.
